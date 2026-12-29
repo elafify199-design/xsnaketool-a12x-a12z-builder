@@ -1,0 +1,279 @@
+workflows:
+  # ============================================================================
+  # XSnakeTool — Apple A12X (2018) & A12Z (2020) Cloud Ramdisk Builder
+  # CPID: 0x8027 (تذكرة IM4M_0x8027 واحدة ثابتة للمعالج وتتولّد تلقائياً بـ TSS)
+  # مقسّم بوضوح لـ 3 أقسام: iPadOS 18 (18.3) | iPadOS 26 (26.1) | iPadOS 27 (27.0)
+  # ============================================================================
+
+  # ════════════════════════════════════════════════════════════════════════════
+  # القسم 1: iPadOS 18 — الإصدار المستقر [18.3] (كل الـ 12 موديل: A12X + A12Z)
+  # ════════════════════════════════════════════════════════════════════════════
+  ios18-a12x-ipad8-1:
+    name: "[iPadOS 18.3] A12X iPad Pro 11 (iPad8,1 WiFi / j317ap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars:
+        INPUT_PRODUCT: "iPad8,1"
+        INPUT_BOARD: "j317ap"
+        INPUT_CPID: "0x8027"
+        INPUT_IOS: "18.3"
+        INPUT_KPF_SET: "ios18"
+    scripts: &a12xz_steps
+      - name: Build A12X/A12Z Bootchain & Custom XSnakeTool Logo
+        script: |
+          chmod +x build_a12xz_cloud.sh patches/devices_extended.sh
+          bash build_a12xz_cloud.sh
+    artifacts: &a12xz_artifacts
+      - output/*.zip
+      - output/IM4M_0x8027
+      - output/BUILD_INFO.txt
+
+  ios18-a12x-ipad8-2:
+    name: "[iPadOS 18.3] A12X iPad Pro 11 1TB (iPad8,2 WiFi / j317xap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,2", INPUT_BOARD: "j317xap", INPUT_CPID: "0x8027", INPUT_IOS: "18.3", INPUT_KPF_SET: "ios18" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios18-a12x-ipad8-3:
+    name: "[iPadOS 18.3] A12X iPad Pro 11 (iPad8,3 Cellular / j318ap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,3", INPUT_BOARD: "j318ap", INPUT_CPID: "0x8027", INPUT_IOS: "18.3", INPUT_KPF_SET: "ios18" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios18-a12x-ipad8-4:
+    name: "[iPadOS 18.3] A12X iPad Pro 11 1TB (iPad8,4 Cellular / j318xap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,4", INPUT_BOARD: "j318xap", INPUT_CPID: "0x8027", INPUT_IOS: "18.3", INPUT_KPF_SET: "ios18" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios18-a12x-ipad8-5:
+    name: "[iPadOS 18.3] A12X iPad Pro 12.9 (iPad8,5 WiFi / j320ap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,5", INPUT_BOARD: "j320ap", INPUT_CPID: "0x8027", INPUT_IOS: "18.3", INPUT_KPF_SET: "ios18" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios18-a12x-ipad8-6:
+    name: "[iPadOS 18.3] A12X iPad Pro 12.9 1TB (iPad8,6 WiFi / j320xap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,6", INPUT_BOARD: "j320xap", INPUT_CPID: "0x8027", INPUT_IOS: "18.3", INPUT_KPF_SET: "ios18" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios18-a12x-ipad8-7:
+    name: "[iPadOS 18.3] A12X iPad Pro 12.9 (iPad8,7 Cellular / j321ap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,7", INPUT_BOARD: "j321ap", INPUT_CPID: "0x8027", INPUT_IOS: "18.3", INPUT_KPF_SET: "ios18" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios18-a12x-ipad8-8:
+    name: "[iPadOS 18.3] A12X iPad Pro 12.9 1TB (iPad8,8 Cellular / j321xap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,8", INPUT_BOARD: "j321xap", INPUT_CPID: "0x8027", INPUT_IOS: "18.3", INPUT_KPF_SET: "ios18" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios18-a12z-ipad8-9:
+    name: "[iPadOS 18.3] A12Z iPad Pro 11 (iPad8,9 WiFi / j417ap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,9", INPUT_BOARD: "j417ap", INPUT_CPID: "0x8027", INPUT_IOS: "18.3", INPUT_KPF_SET: "ios18" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios18-a12z-ipad8-10:
+    name: "[iPadOS 18.3] A12Z iPad Pro 11 (iPad8,10 Cellular / j418ap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,10", INPUT_BOARD: "j418ap", INPUT_CPID: "0x8027", INPUT_IOS: "18.3", INPUT_KPF_SET: "ios18" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios18-a12z-ipad8-11:
+    name: "[iPadOS 18.3] A12Z iPad Pro 12.9 (iPad8,11 WiFi / j420ap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,11", INPUT_BOARD: "j420ap", INPUT_CPID: "0x8027", INPUT_IOS: "18.3", INPUT_KPF_SET: "ios18" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios18-a12z-ipad8-12:
+    name: "[iPadOS 18.3] A12Z iPad Pro 12.9 (iPad8,12 Cellular / j421ap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,12", INPUT_BOARD: "j421ap", INPUT_CPID: "0x8027", INPUT_IOS: "18.3", INPUT_KPF_SET: "ios18" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  # ════════════════════════════════════════════════════════════════════════════
+  # القسم 2: iPadOS 26 — الإصدار المستقر [26.1] (كل الـ 12 موديل: A12X + A12Z)
+  # ════════════════════════════════════════════════════════════════════════════
+  ios26-a12x-ipad8-1:
+    name: "[iPadOS 26.1] A12X iPad Pro 11 (iPad8,1 WiFi / j317ap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,1", INPUT_BOARD: "j317ap", INPUT_CPID: "0x8027", INPUT_IOS: "26.1", INPUT_KPF_SET: "ios26" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios26-a12x-ipad8-2:
+    name: "[iPadOS 26.1] A12X iPad Pro 11 1TB (iPad8,2 WiFi / j317xap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,2", INPUT_BOARD: "j317xap", INPUT_CPID: "0x8027", INPUT_IOS: "26.1", INPUT_KPF_SET: "ios26" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios26-a12x-ipad8-3:
+    name: "[iPadOS 26.1] A12X iPad Pro 11 (iPad8,3 Cellular / j318ap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,3", INPUT_BOARD: "j318ap", INPUT_CPID: "0x8027", INPUT_IOS: "26.1", INPUT_KPF_SET: "ios26" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios26-a12x-ipad8-4:
+    name: "[iPadOS 26.1] A12X iPad Pro 11 1TB (iPad8,4 Cellular / j318xap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,4", INPUT_BOARD: "j318xap", INPUT_CPID: "0x8027", INPUT_IOS: "26.1", INPUT_KPF_SET: "ios26" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios26-a12x-ipad8-5:
+    name: "[iPadOS 26.1] A12X iPad Pro 12.9 (iPad8,5 WiFi / j320ap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,5", INPUT_BOARD: "j320ap", INPUT_CPID: "0x8027", INPUT_IOS: "26.1", INPUT_KPF_SET: "ios26" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios26-a12x-ipad8-6:
+    name: "[iPadOS 26.1] A12X iPad Pro 12.9 1TB (iPad8,6 WiFi / j320xap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,6", INPUT_BOARD: "j320xap", INPUT_CPID: "0x8027", INPUT_IOS: "26.1", INPUT_KPF_SET: "ios26" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios26-a12x-ipad8-7:
+    name: "[iPadOS 26.1] A12X iPad Pro 12.9 (iPad8,7 Cellular / j321ap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,7", INPUT_BOARD: "j321ap", INPUT_CPID: "0x8027", INPUT_IOS: "26.1", INPUT_KPF_SET: "ios26" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios26-a12x-ipad8-8:
+    name: "[iPadOS 26.1] A12X iPad Pro 12.9 1TB (iPad8,8 Cellular / j321xap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,8", INPUT_BOARD: "j321xap", INPUT_CPID: "0x8027", INPUT_IOS: "26.1", INPUT_KPF_SET: "ios26" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios26-a12z-ipad8-9:
+    name: "[iPadOS 26.1] A12Z iPad Pro 11 (iPad8,9 WiFi / j417ap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,9", INPUT_BOARD: "j417ap", INPUT_CPID: "0x8027", INPUT_IOS: "26.1", INPUT_KPF_SET: "ios26" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios26-a12z-ipad8-10:
+    name: "[iPadOS 26.1] A12Z iPad Pro 11 (iPad8,10 Cellular / j418ap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,10", INPUT_BOARD: "j418ap", INPUT_CPID: "0x8027", INPUT_IOS: "26.1", INPUT_KPF_SET: "ios26" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios26-a12z-ipad8-11:
+    name: "[iPadOS 26.1] A12Z iPad Pro 12.9 (iPad8,11 WiFi / j420ap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,11", INPUT_BOARD: "j420ap", INPUT_CPID: "0x8027", INPUT_IOS: "26.1", INPUT_KPF_SET: "ios26" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios26-a12z-ipad8-12:
+    name: "[iPadOS 26.1] A12Z iPad Pro 12.9 (iPad8,12 Cellular / j421ap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,12", INPUT_BOARD: "j421ap", INPUT_CPID: "0x8027", INPUT_IOS: "26.1", INPUT_KPF_SET: "ios26" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  # ════════════════════════════════════════════════════════════════════════════
+  # القسم 3: iPadOS 27 — الإصدار المستقر [27.0] (موديلات A12Z الأربعة فقط)
+  # ════════════════════════════════════════════════════════════════════════════
+  ios27-a12z-ipad8-9:
+    name: "[iPadOS 27.0] A12Z iPad Pro 11 (iPad8,9 WiFi / j417ap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,9", INPUT_BOARD: "j417ap", INPUT_CPID: "0x8027", INPUT_IOS: "27.0", INPUT_KPF_SET: "ios27" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios27-a12z-ipad8-10:
+    name: "[iPadOS 27.0] A12Z iPad Pro 11 (iPad8,10 Cellular / j418ap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,10", INPUT_BOARD: "j418ap", INPUT_CPID: "0x8027", INPUT_IOS: "27.0", INPUT_KPF_SET: "ios27" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios27-a12z-ipad8-11:
+    name: "[iPadOS 27.0] A12Z iPad Pro 12.9 (iPad8,11 WiFi / j420ap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,11", INPUT_BOARD: "j420ap", INPUT_CPID: "0x8027", INPUT_IOS: "27.0", INPUT_KPF_SET: "ios27" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
+
+  ios27-a12z-ipad8-12:
+    name: "[iPadOS 27.0] A12Z iPad Pro 12.9 (iPad8,12 Cellular / j421ap)"
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      vars: { INPUT_PRODUCT: "iPad8,12", INPUT_BOARD: "j421ap", INPUT_CPID: "0x8027", INPUT_IOS: "27.0", INPUT_KPF_SET: "ios27" }
+    scripts: *a12xz_steps
+    artifacts: *a12xz_artifacts
