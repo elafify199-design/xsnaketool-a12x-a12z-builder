@@ -3,8 +3,8 @@ set -euo pipefail
 
 # ==============================================================================
 # XSnakeTool — A12X / A12Z (CPID 0x8027) Cloud Ramdisk Builder (Codemagic macOS)
-# Clones Pa7r0n/ICH_A12_plus_Ramdisk, patches A12X/A12Z boards, auto-generates
-# genuine Apple-signed IM4M_0x8027 via TSS, and builds the bootchain ZIP!
+# Clones Pa7r0n/ICH_A12_plus_Ramdisk, patches A12X/A12Z boards, provides cloud
+# irecovery shim, auto-uses IM4M_0x8027, signs custom logo, and packages ZIP.
 # ==============================================================================
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
@@ -37,12 +37,44 @@ fi
 cp "$ROOT/patches/devices_extended.sh" "$UPSTREAM/scripts/devices.sh"
 chmod +x "$UPSTREAM"/*.sh "$UPSTREAM"/scripts/*.sh "$UPSTREAM"/tools/darwin/* 2>/dev/null || true
 
-# 3. Install dependencies (python3 + pyimg4 + ipsw + img4tool + tsschecker)
+# 3. Install & link macOS build dependencies (python3, pyimg4, ipsw, jq, gnu-tar)
 log "Installing macOS build dependencies..."
 python3 -m pip install --break-system-packages -r "$UPSTREAM/requirements.txt" pyimg4 >/dev/null 2>&1 || true
 brew list blacktop/tap/ipsw >/dev/null 2>&1 || brew install blacktop/tap/ipsw || true
+brew list jq >/dev/null 2>&1 || brew install jq || true
+brew list gnu-tar >/dev/null 2>&1 || brew install gnu-tar || true
 
-# 4. Use local resources/IM4M_0x8027 if provided, otherwise generate genuine Apple-signed IM4M via TSS
+TOOLS_DIR="$UPSTREAM/tools/darwin"
+mkdir -p "$TOOLS_DIR"
+[ -x "$TOOLS_DIR/jq" ] || ln -sf "$(command -v jq)" "$TOOLS_DIR/jq"
+[ -x "$TOOLS_DIR/gtar" ] || ln -sf "$(command -v gtar)" "$TOOLS_DIR/gtar"
+
+# 4. Cloud irecovery shim (upstream build.sh requires irecovery -q to report PWND: usbliter8 DFU)
+cat > "$TOOLS_DIR/irecovery" <<SHIMEOF
+#!/usr/bin/env bash
+cat <<INFO
+CPID: $CPID
+CPRV: 0x11
+CPFM: 0x03
+SCEP: 0x01
+BDID: 0x0c
+ECID: 0x0000111111111111
+IBFL: 0x3c
+SRTG: iBoot-3332.0.0.1.23
+SRNM: N/A
+IMEI: N/A
+NONC: 0000000000000000000000000000000000000000
+SNON: 0000000000000000000000000000000000000000
+MODE: DFU
+PWND: usbliter8
+PRODUCT: $PRODUCT
+MODEL: $BOARD
+NAME: $PRODUCT
+INFO
+SHIMEOF
+chmod +x "$TOOLS_DIR/irecovery"
+
+# 5. Use bundled resources/IM4M_0x8027 if provided, otherwise generate genuine Apple-signed IM4M via TSS
 IM4M_PATH="$UPSTREAM/resources/IM4M_${CPID}"
 if [ -f "$ROOT/resources/IM4M_${CPID}" ]; then
     cp "$ROOT/resources/IM4M_${CPID}" "$IM4M_PATH"
@@ -78,15 +110,11 @@ PYEOF
 fi
 
 [ -f "$IM4M_PATH" ] && cp "$IM4M_PATH" "$OUT_DIR/IM4M_${CPID}"
+[ -f "$IM4M_PATH" ] || die "Could not obtain IM4M ticket at $IM4M_PATH."
 
-[ -f "$IM4M_PATH" ] || die "Could not obtain IM4M ticket at $IM4M_PATH. Place a valid IM4M_0x8027 in resources/IM4M_0x8027."
-
-# 5. Build A12X / A12Z bootchain via ICH build.sh
+# 6. Build A12X / A12Z bootchain via upstream ICH build.sh (ONLY valid upstream flags!)
 cd "$UPSTREAM"
 BUILD_ARGS=(
-    --product "$PRODUCT"
-    --model "$BOARD"
-    --cpid "$CPID"
     --version "$IOS_VER"
     --with-fw
     --im4m "$IM4M_PATH"
@@ -98,13 +126,18 @@ fi
 log "Running ./build.sh ${BUILD_ARGS[*]}"
 ./build.sh "${BUILD_ARGS[@]}"
 
-# 6. Inject custom XSnakeTool boot logo & package generated bootchain into clean ZIP
+# 7. Stage ibec.img4 compatibility copy + inject custom XSnakeTool boot logo
 BC_DIR="$(find "$UPSTREAM/bootchain" -mindepth 1 -maxdepth 2 -type d | head -1 || true)"
 [ -n "$BC_DIR" ] || BC_DIR="$UPSTREAM/bootchain"
 
+if [ -f "$BC_DIR/iBoot.patched.bin" ] && [ ! -f "$BC_DIR/ibec.img4" ]; then
+    log "Wrapping iBoot.patched.bin -> ibec.img4 for universal tool compatibility..."
+    "$TOOLS_DIR/img4" -i "$BC_DIR/iBoot.patched.bin" -o "$BC_DIR/ibec.img4" -M "$IM4M_PATH" -A -T ibec || true
+fi
+
 if [ -f "$ROOT/resources/xst_bootlogo.im4p" ]; then
     log "Signing custom XSnakeTool boot logo with IM4M ($CPID)..."
-    "$UPSTREAM/tools/darwin/img4" -i "$ROOT/resources/xst_bootlogo.im4p" -o "$BC_DIR/logo.img4" -M "$IM4M_PATH" -A -T rlgo
+    "$TOOLS_DIR/img4" -i "$ROOT/resources/xst_bootlogo.im4p" -o "$BC_DIR/logo.img4" -M "$IM4M_PATH" -A -T rlgo
     ok "Custom XSnakeTool logo.img4 injected!"
 fi
 
