@@ -39,7 +39,9 @@ chmod +x "$UPSTREAM"/*.sh "$UPSTREAM"/scripts/*.sh "$UPSTREAM"/tools/darwin/* 2>
 
 # 3. Install & link macOS build dependencies (python3, pyimg4, ipsw, jq, gnu-tar)
 log "Installing macOS build dependencies..."
-python3 -m pip install --break-system-packages -r "$UPSTREAM/requirements.txt" pyimg4 >/dev/null 2>&1 || true
+[ -f "$UPSTREAM/requirements.txt" ] && python3 -m pip install --break-system-packages -r "$UPSTREAM/requirements.txt" || true
+python3 -m pip install --break-system-packages pyimg4
+python3 -c "import pyimg4; print('[+] pyimg4 OK')"
 brew list blacktop/tap/ipsw >/dev/null 2>&1 || brew install blacktop/tap/ipsw || true
 brew list jq >/dev/null 2>&1 || brew install jq || true
 brew list gnu-tar >/dev/null 2>&1 || brew install gnu-tar || true
