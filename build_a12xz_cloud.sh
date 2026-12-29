@@ -39,9 +39,14 @@ chmod +x "$UPSTREAM"/*.sh "$UPSTREAM"/scripts/*.sh "$UPSTREAM"/tools/darwin/* 2>
 
 # 3. Install & link macOS build dependencies (python3, pyimg4, ipsw, jq, gnu-tar)
 log "Installing macOS build dependencies..."
-[ -f "$UPSTREAM/requirements.txt" ] && python3 -m pip install --break-system-packages -r "$UPSTREAM/requirements.txt" || true
-python3 -m pip install --break-system-packages pyimg4
-python3 -c "import pyimg4; print('[+] pyimg4 OK')"
+PY_BIN="$(command -v python3)"
+PY_DIR="$(dirname "$PY_BIN")"
+[ -f "$UPSTREAM/requirements.txt" ] && "$PY_BIN" -m pip install --break-system-packages -r "$UPSTREAM/requirements.txt" || true
+"$PY_BIN" -m pip install --break-system-packages pyimg4
+# Upstream env.sh prepends /usr/bin before /opt/homebrew/bin, switching python3 to Apple's /usr/bin/python3 (which lacks pyimg4).
+# Ensure env.sh keeps our python3 directory first in PATH and verify pyimg4 inside the exact env.sh environment!
+sed -i '' "s|export PATH=\"/usr/bin:|export PATH=\"${PY_DIR}:/usr/bin:|" "$UPSTREAM/env.sh"
+bash -c "source '$UPSTREAM/env.sh' && python3 -c 'import pyimg4; print(\"[+] pyimg4 OK:\", pyimg4.__file__)'"
 brew list blacktop/tap/ipsw >/dev/null 2>&1 || brew install blacktop/tap/ipsw || true
 brew list jq >/dev/null 2>&1 || brew install jq || true
 brew list gnu-tar >/dev/null 2>&1 || brew install gnu-tar || true
