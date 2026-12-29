@@ -137,10 +137,17 @@ log "Running ./build.sh ${BUILD_ARGS[*]}"
 BC_DIR="$(find "$UPSTREAM/bootchain" -mindepth 1 -maxdepth 2 -type d | head -1 || true)"
 [ -n "$BC_DIR" ] || BC_DIR="$UPSTREAM/bootchain"
 
-if [ -f "$BC_DIR/iBoot.patched.bin" ] && [ ! -f "$BC_DIR/ibec.img4" ]; then
-    log "Wrapping iBoot.patched.bin -> ibec.img4 for universal tool compatibility..."
-    "$TOOLS_DIR/img4" -i "$BC_DIR/iBoot.patched.bin" -o "$BC_DIR/ibec.img4" -M "$IM4M_PATH" -A -T ibec || true
+if [ -f "$BC_DIR/iBoot.patched.bin" ]; then
+    cp "$BC_DIR/iBoot.patched.bin" "$BC_DIR/ibss.raw"
+    printf '0\n' > "$BC_DIR/use-ibss"
+    if [ ! -f "$BC_DIR/ibec.img4" ]; then
+        log "Wrapping iBoot.patched.bin -> ibec.img4 for universal tool compatibility..."
+        "$TOOLS_DIR/img4" -i "$BC_DIR/iBoot.patched.bin" -o "$BC_DIR/ibec.img4" -M "$IM4M_PATH" -A -T ibec || true
+    fi
 fi
+
+# Drop redundant backup kernels & logo scratch to keep ZIP lean
+rm -rf "$BC_DIR/kernelcache.img4.stock" "$BC_DIR/kernelcache.img4.patched" "$BC_DIR/.logo_build"
 
 if [ -f "$ROOT/resources/xst_bootlogo.im4p" ]; then
     log "Signing custom XSnakeTool boot logo with IM4M ($CPID)..."
